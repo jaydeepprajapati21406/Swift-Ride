@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SwiftRide — Taxi Booking System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #0a0a0a;
+            --yellow: #FFD600;
+            --yellow-dark: #E6BE00;
+            --white: #f5f5f0;
+            --gray: #1c1c1c;
+            --gray-mid: #2e2e2e;
+            --gray-light: #888;
+            --accent: #FF4D00;
+            --success: #00C97F;
+            --radius: 4px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--black);
+            color: var(--white);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── HEADER ── */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 40px;
+            border-bottom: 1px solid #222;
+            position: sticky;
+            top: 0;
+            background: rgba(10,10,10,0.95);
+            backdrop-filter: blur(12px);
+            z-index: 100;
+        }
+
+        .logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            color: var(--yellow);
+            letter-spacing: 3px;
+        }
+        .logo span { color: var(--white); }
+
+        nav { display: flex; gap: 8px; }
+        nav button {
+            background: none;
+            border: 1px solid #333;
+            color: var(--gray-light);
+            padding: 8px 20px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        nav button:hover, nav button.active {
+            background: var(--yellow);
+            border-color: var(--yellow);
+            color: var(--black);
+            font-weight: 600;
+        }
+
+        /* ── HERO ── */
+        .hero {
+            padding: 60px 40px 40px;
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 60px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .hero-text h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(3.5rem, 8vw, 7rem);
+            line-height: 0.95;
+            margin-bottom: 20px;
+        }
+        .hero-text h1 em {
+            font-style: normal;
+            color: var(--yellow);
+            display: block;
+        }
+        .hero-text p {
+            color: var(--gray-light);
+            font-size: 1rem;
+            line-height: 1.7;
+            max-width: 420px;
+            margin-bottom: 30px;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 30px;
+            margin-top: 40px;
+        }
+        .stat { border-left: 2px solid var(--yellow); padding-left: 14px; }
+        .stat-num {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.2rem;
+            color: var(--yellow);
+            line-height: 1;
+        }
+        .stat-label { font-size: 0.75rem; color: var(--gray-light); text-transform: uppercase; letter-spacing: 1px; }
+
+        /* ── BOOKING CARD ── */
+        .booking-card {
+            background: var(--gray);
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 32px;
+            align-self: start;
+        }
+        .card-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            margin-bottom: 24px;
+            color: var(--yellow);
+        }
+
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--gray-light);
+            margin-bottom: 6px;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            background: var(--black);
+            border: 1px solid #333;
+            color: var(--white);
+            padding: 12px 14px;
+            border-radius: var(--radius);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--yellow);
+        }
+        .form-group select option { background: var(--gray); }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        .btn-primary {
+            width: 100%;
+            background: var(--yellow);
+            color: var(--black);
+            border: none;
+            padding: 14px;
+            border-radius: var(--radius);
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+        .btn-primary:hover { background: var(--yellow-dark); transform: translateY(-1px); }
+        .btn-primary:active { transform: translateY(0); }
+
+        /* ── SECTIONS ── */
+        .section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 40px;
+            display: none;
+        }
+        .section.active { display: block; }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        .section-header h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+        }
+        .section-header h2 span { color: var(--yellow); }
+
+        /* ── SEARCH BAR ── */
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+        .search-bar input {
+            flex: 1;
+            background: var(--gray);
+            border: 1px solid #333;
+            color: var(--white);
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+        }
+        .search-bar input:focus { border-color: var(--yellow); }
+        .btn-sm {
+            background: var(--yellow);
+            color: var(--black);
+            border: none;
+            padding: 12px 20px;
+            border-radius: var(--radius);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+        .btn-sm:hover { background: var(--yellow-dark); }
+        .btn-danger {
+            background: var(--accent);
+            color: var(--white);
+        }
+        .btn-danger:hover { background: #cc3d00; }
+
+        /* ── TABLE ── */
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid #222;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+        thead th {
+            background: var(--gray);
+            padding: 14px 16px;
+            text-align: left;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--gray-light);
+            border-bottom: 1px solid #2a2a2a;
+        }
+        tbody tr {
+            border-bottom: 1px solid #1a1a1a;
+            transition: background 0.15s;
+        }
+        tbody tr:hover { background: #111; }
+        tbody td {
+            padding: 14px 16px;
+            color: #ccc;
+        }
+        tbody td:first-child { color: var(--white); font-weight: 500; }
+
+        /* ── BADGES ── */
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .badge-pending { background: #2a2000; color: var(--yellow); }
+        .badge-confirmed { background: #002a1a; color: var(--success); }
+        .badge-completed { background: #1a2a00; color: #99ff44; }
+        .badge-cancelled { background: #2a0a00; color: var(--accent); }
+
+        /* ── CARDS GRID ── */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+        }
+        .info-card {
+            background: var(--gray);
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 24px;
+        }
+        .info-card-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--gray-light);
+            margin-bottom: 6px;
+        }
+        .info-card-value {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            color: var(--yellow);
+            line-height: 1;
+        }
+        .info-card-sub { font-size: 0.8rem; color: var(--gray-light); margin-top: 4px; }
+
+        /* ── DRIVER CARD ── */
+        .driver-card {
+            background: var(--gray);
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .driver-avatar {
+            width: 52px; height: 52px;
+            border-radius: 50%;
+            background: var(--yellow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.4rem;
+            color: var(--black);
+            flex-shrink: 0;
+        }
+        .driver-name { font-weight: 600; font-size: 0.95rem; }
+        .driver-meta { font-size: 0.8rem; color: var(--gray-light); margin-top: 2px; }
+        .driver-status { margin-left: auto; }
+
+        /* ── MODAL ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal {
+            background: var(--gray);
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 32px;
+            width: 480px;
+            max-width: 95vw;
+            animation: modalIn 0.2s ease;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.6rem;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            color: var(--yellow);
+        }
+        .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-outline {
+            flex: 1;
+            background: none;
+            border: 1px solid #444;
+            color: var(--white);
+            padding: 12px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 500;
+            transition: border-color 0.2s;
+        }
+        .btn-outline:hover { border-color: var(--white); }
+
+        /* ── TOAST ── */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--gray);
+            border-left: 3px solid var(--success);
+            padding: 14px 20px;
+            border-radius: var(--radius);
+            font-size: 0.875rem;
+            z-index: 300;
+            animation: slideIn 0.3s ease;
+            max-width: 320px;
+        }
+        .toast.error { border-color: var(--accent); }
+        @keyframes slideIn {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* ── TICKER ── */
+        .ticker {
+            background: var(--yellow);
+            color: var(--black);
+            padding: 8px 0;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .ticker-inner {
+            display: inline-block;
+            animation: ticker 20s linear infinite;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+        /* ── FARE DISPLAY ── */
+        #fare-display {
+            background: #111;
+            border: 1px solid #333;
+            border-radius: var(--radius);
+            padding: 12px 14px;
+            margin-top: 12px;
+            display: none;
+        }
+        #fare-display .fare-row { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--gray-light); margin-bottom: 4px; }
+        #fare-display .fare-total { display: flex; justify-content: space-between; font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; color: var(--yellow); border-top: 1px solid #333; padding-top: 8px; margin-top: 6px; }
+
+        /* ── ACTION BUTTONS ── */
+        .action-btn {
+            background: none;
+            border: 1px solid #333;
+            color: var(--gray-light);
+            padding: 5px 12px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 0.78rem;
+            transition: all 0.2s;
+            margin-right: 4px;
+        }
+        .action-btn:hover { border-color: var(--yellow); color: var(--yellow); }
+        .action-btn.del:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #111; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+        @media (max-width: 768px) {
+            header { padding: 14px 20px; }
+            .hero { grid-template-columns: 1fr; padding: 30px 20px; gap: 30px; }
+            .section { padding: 30px 20px; }
+            .stats-row { flex-wrap: wrap; gap: 20px; }
+            nav button { padding: 6px 12px; font-size: 0.78rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- TICKER -->
+<div class="ticker">
+    <span class="ticker-inner">
+        🚖 SWIFTRIDE — FAST & RELIABLE TAXI BOOKING &nbsp;&nbsp;&nbsp;&nbsp; ⚡ MONGODB POWERED DATABASE &nbsp;&nbsp;&nbsp;&nbsp; 🗺️ TRACK YOUR RIDE IN REAL TIME &nbsp;&nbsp;&nbsp;&nbsp; 🚕 BOOK NOW — ARRIVE FASTER &nbsp;&nbsp;&nbsp;&nbsp; 🔐 SECURE AUTHENTICATION &nbsp;&nbsp;&nbsp;&nbsp; 📊 ADVANCED ANALYTICS DASHBOARD &nbsp;&nbsp;&nbsp;&nbsp; 🚖 SWIFTRIDE — FAST & RELIABLE TAXI BOOKING &nbsp;&nbsp;&nbsp;&nbsp; ⚡ MONGODB POWERED DATABASE &nbsp;&nbsp;&nbsp;&nbsp; 🗺️ TRACK YOUR RIDE IN REAL TIME &nbsp;&nbsp;&nbsp;&nbsp; 🚕 BOOK NOW — ARRIVE FASTER &nbsp;&nbsp;&nbsp;&nbsp; 🔐 SECURE AUTHENTICATION &nbsp;&nbsp;&nbsp;&nbsp; 📊 ADVANCED ANALYTICS DASHBOARD &nbsp;&nbsp;&nbsp;&nbsp;
+    </span>
+</div>
+
+<!-- HEADER -->
+<header>
+    <div class="logo">Swift<span>Ride</span></div>
+    <nav>
+        <button class="active" onclick="showSection('home', this)">Book a Ride</button>
+        <button onclick="showSection('bookings', this)">My Bookings</button>
+        <button onclick="showSection('drivers', this)">Drivers</button>
+        <button onclick="showSection('dashboard', this)">Dashboard</button>
+    </nav>
+</header>
+
+<!-- ── HOME SECTION ── -->
+<div id="home" class="section active">
+    <div class="hero">
+        <div class="hero-text">
+            <h1>YOUR RIDE, <em>YOUR RULES.</em></h1>
+            <p>SwiftRide connects you with professional drivers instantly. Built on MongoDB for lightning-fast bookings, real-time tracking, and seamless data management.</p>
+            <div class="stats-row">
+                <div class="stat">
+                    <div class="stat-num" id="stat-bookings">0</div>
+                    <div class="stat-label">Total Bookings</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-num" id="stat-drivers">0</div>
+                    <div class="stat-label">Active Drivers</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-num" id="stat-revenue">₹0</div>
+                    <div class="stat-label">Revenue Today</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOOKING FORM -->
+        <div class="booking-card">
+            <div class="card-title">📍 New Booking</div>
+
+            <div class="form-group">
+                <label>Passenger Name</label>
+                <input type="text" id="b-name" placeholder="Enter full name">
+            </div>
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" id="b-phone" placeholder="+91 00000 00000">
+            </div>
+            <div class="form-group">
+                <label>Pickup Location</label>
+                <input type="text" id="b-pickup" placeholder="Pickup address">
+            </div>
+            <div class="form-group">
+                <label>Drop Location</label>
+                <input type="text" id="b-drop" placeholder="Destination address">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Vehicle Type</label>
+                    <select id="b-vehicle" onchange="calcFare()">
+                        <option value="Mini">Mini (Hatchback)</option>
+                        <option value="Sedan">Sedan</option>
+                        <option value="SUV">SUV</option>
+                        <option value="Auto">Auto Rickshaw</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Distance (km)</label>
+                    <input type="number" id="b-distance" placeholder="0" min="1" oninput="calcFare()">
+                </div>
+            </div>
+
+            <div id="fare-display">
+                <div class="fare-row"><span>Base Fare</span><span id="fare-base">—</span></div>
+                <div class="fare-row"><span>Per KM</span><span id="fare-per-km">—</span></div>
+                <div class="fare-total"><span>TOTAL</span><span id="fare-total">—</span></div>
+            </div>
+
+            <button class="btn-primary" onclick="createBooking()">⚡ BOOK NOW</button>
+        </div>
+    </div>
+</div>
+
+<!-- ── BOOKINGS SECTION ── -->
+<div id="bookings" class="section">
+    <div class="section-header">
+        <h2>ALL <span>BOOKINGS</span></h2>
+        <div style="display:flex;gap:10px;align-items:center;">
+            <select id="filter-status" onchange="loadBookings()" style="background:var(--gray);border:1px solid #333;color:var(--white);padding:10px 14px;border-radius:4px;font-family:'DM Sans',sans-serif;outline:none;">
+                <option value="">All Status</option>
+                <option value="Pending">Pending</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+            </select>
+            <button class="btn-sm" onclick="loadBookings()">↻ Refresh</button>
+        </div>
+    </div>
+    <div class="search-bar">
+        <input type="text" id="search-booking" placeholder="Search by passenger name or phone..." oninput="loadBookings()">
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Passenger</th>
+                    <th>Phone</th>
+                    <th>Pickup</th>
+                    <th>Drop</th>
+                    <th>Vehicle</th>
+                    <th>Fare</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="bookings-tbody">
+                <tr><td colspan="9" style="text-align:center;color:#555;padding:40px;">Loading bookings...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ── DRIVERS SECTION ── -->
+<div id="drivers" class="section">
+    <div class="section-header">
+        <h2>DRIVER <span>MANAGEMENT</span></h2>
+        <button class="btn-sm" onclick="openDriverModal()">+ Add Driver</button>
+    </div>
+    <div id="drivers-grid" class="cards-grid">
+        <div style="color:#555;padding:40px;">Loading drivers...</div>
+    </div>
+</div>
+
+<!-- ── DASHBOARD SECTION ── -->
+<div id="dashboard" class="section">
+    <div class="section-header">
+        <h2>ANALYTICS <span>DASHBOARD</span></h2>
+    </div>
+    <div class="cards-grid" style="margin-bottom:30px;" id="dash-stats">
+        <div class="info-card"><div class="info-card-label">Total Bookings</div><div class="info-card-value" id="d-total">—</div><div class="info-card-sub">All time</div></div>
+        <div class="info-card"><div class="info-card-label">Pending</div><div class="info-card-value" id="d-pending" style="color:#FFD600">—</div><div class="info-card-sub">Awaiting confirmation</div></div>
+        <div class="info-card"><div class="info-card-label">Completed</div><div class="info-card-value" id="d-completed" style="color:var(--success)">—</div><div class="info-card-sub">Successfully done</div></div>
+        <div class="info-card"><div class="info-card-label">Total Revenue</div><div class="info-card-value" id="d-revenue" style="font-size:1.8rem">—</div><div class="info-card-sub">All bookings</div></div>
+    </div>
+
+    <h3 style="font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:2px;margin-bottom:16px;color:var(--gray-light);">BOOKING STATUS BREAKDOWN</h3>
+    <div style="background:var(--gray);border:1px solid #2a2a2a;border-radius:8px;padding:24px;" id="chart-area">
+        <div id="bar-chart"></div>
+    </div>
+
+    <h3 style="font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:2px;margin:30px 0 16px;color:var(--gray-light);">TOP VEHICLE TYPES</h3>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Vehicle</th><th>Bookings</th><th>Revenue</th><th>Avg Fare</th></tr></thead>
+            <tbody id="vehicle-table"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ── UPDATE STATUS MODAL ── -->
+<div class="modal-overlay" id="status-modal">
+    <div class="modal">
+        <h3>UPDATE BOOKING</h3>
+        <input type="hidden" id="edit-booking-id">
+        <div class="form-group">
+            <label>New Status</label>
+            <select id="edit-status">
+                <option value="Pending">Pending</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Assign Driver (optional)</label>
+            <select id="edit-driver">
+                <option value="">— No Driver —</option>
+            </select>
+        </div>
+        <div class="modal-actions">
+            <button class="btn-outline" onclick="closeModal('status-modal')">Cancel</button>
+            <button class="btn-sm" onclick="updateBooking()">Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<!-- ── ADD DRIVER MODAL ── -->
+<div class="modal-overlay" id="driver-modal">
+    <div class="modal">
+        <h3>ADD DRIVER</h3>
+        <div class="form-group"><label>Full Name</label><input type="text" id="d-name" placeholder="Driver name"></div>
+        <div class="form-group"><label>Phone</label><input type="tel" id="d-phone" placeholder="+91 00000 00000"></div>
+        <div class="form-group"><label>Vehicle Type</label>
+            <select id="d-vehicle">
+                <option>Mini</option><option>Sedan</option><option>SUV</option><option>Auto</option>
+            </select>
+        </div>
+        <div class="form-group"><label>License Plate</label><input type="text" id="d-plate" placeholder="GJ01AB1234"></div>
+        <div class="modal-actions">
+            <button class="btn-outline" onclick="closeModal('driver-modal')">Cancel</button>
+            <button class="btn-sm" onclick="addDriver()">Add Driver</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API = 'http://localhost:5000/api';
+
+    // ── Fare Engine ──
+    const FARES = {
+        Mini:  { base: 30, per_km: 10 },
+        Sedan: { base: 50, per_km: 14 },
+        SUV:   { base: 80, per_km: 20 },
+        Auto:  { base: 20, per_km:  7 }
+    };
+    function calcFare() {
+        const vehicle = document.getElementById('b-vehicle').value;
+        const dist = parseFloat(document.getElementById('b-distance').value) || 0;
+        if (!dist) { document.getElementById('fare-display').style.display = 'none'; return; }
+        const f = FARES[vehicle];
+        const total = f.base + (dist * f.per_km);
+        document.getElementById('fare-base').textContent = `₹${f.base}`;
+        document.getElementById('fare-per-km').textContent = `₹${f.per_km}/km`;
+        document.getElementById('fare-total').textContent = `₹${total.toFixed(0)}`;
+        document.getElementById('fare-display').style.display = 'block';
+    }
+
+    // ── Navigation ──
+    function showSection(id, btn) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        btn.classList.add('active');
+        if (id === 'bookings') loadBookings();
+        if (id === 'drivers') loadDrivers();
+        if (id === 'dashboard') loadDashboard();
+    }
+
+    // ── Toast ──
+    function toast(msg, type = 'success') {
+        const el = document.createElement('div');
+        el.className = `toast${type === 'error' ? ' error' : ''}`;
+        el.textContent = msg;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+    }
+
+    // ── Modal ──
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    document.querySelectorAll('.modal-overlay').forEach(el => {
+        el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+    });
+
+    // ── CREATE BOOKING ──
+    async function createBooking() {
+        const name = document.getElementById('b-name').value.trim();
+        const phone = document.getElementById('b-phone').value.trim();
+        const pickup = document.getElementById('b-pickup').value.trim();
+        const drop = document.getElementById('b-drop').value.trim();
+        const vehicle = document.getElementById('b-vehicle').value;
+        const distance = parseFloat(document.getElementById('b-distance').value);
+
+        if (!name || !phone || !pickup || !drop || !distance) {
+            return toast('Please fill all fields', 'error');
+        }
+        const f = FARES[vehicle];
+        const fare = f.base + (distance * f.per_km);
+
+        try {
+            const res = await fetch(`${API}/bookings`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ passenger_name: name, phone, pickup_location: pickup, drop_location: drop, vehicle_type: vehicle, distance_km: distance, fare: parseFloat(fare.toFixed(2)) })
+            });
+            const data = await res.json();
+            if (data.success) {
+                toast('🚖 Booking created! ID: ' + data.booking_id);
+                ['b-name','b-phone','b-pickup','b-drop','b-distance'].forEach(id => document.getElementById(id).value = '');
+                document.getElementById('fare-display').style.display = 'none';
+                loadStats();
+            } else { toast(data.error || 'Error creating booking', 'error'); }
+        } catch (e) { toast('Server error — is Flask running?', 'error'); }
+    }
+
+    // ── LOAD BOOKINGS ──
+    async function loadBookings() {
+        const status = document.getElementById('filter-status').value;
+        const search = document.getElementById('search-booking').value.trim();
+        let url = `${API}/bookings?`;
+        if (status) url += `status=${status}&`;
+        if (search) url += `search=${encodeURIComponent(search)}`;
+        try {
+            const res = await fetch(url);
+            const data = await res.json();
+            renderBookings(data.bookings || []);
+        } catch (e) { renderBookings([], true); }
+    }
+
+    function renderBookings(list, err = false) {
+        const tbody = document.getElementById('bookings-tbody');
+        if (err || !list.length) {
+            tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#555;padding:40px;">${err ? 'Could not connect to server' : 'No bookings found'}</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = list.map(b => `
+            <tr>
+                <td><span style="font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--yellow)">${b._id ? b._id.slice(-8).toUpperCase() : 'N/A'}</span></td>
+                <td>${b.passenger_name}</td>
+                <td style="font-family:'Space Mono',monospace;font-size:0.8rem">${b.phone}</td>
+                <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${b.pickup_location}</td>
+                <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${b.drop_location}</td>
+                <td>${b.vehicle_type}</td>
+                <td style="color:var(--yellow);font-family:'Space Mono',monospace">₹${b.fare}</td>
+                <td><span class="badge badge-${b.status.toLowerCase()}">${b.status}</span></td>
+                <td>
+                    <button class="action-btn" onclick="openEditModal('${b._id}','${b.status}','${b.driver_id || ''}')">Edit</button>
+                    <button class="action-btn del" onclick="deleteBooking('${b._id}')">Del</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // ── EDIT BOOKING ──
+    async function openEditModal(id, status, driverId) {
+        document.getElementById('edit-booking-id').value = id;
+        document.getElementById('edit-status').value = status;
+        // Load drivers for dropdown
+        try {
+            const res = await fetch(`${API}/drivers`);
+            const data = await res.json();
+            const sel = document.getElementById('edit-driver');
+            sel.innerHTML = '<option value="">— No Driver —</option>';
+            (data.drivers || []).forEach(d => {
+                sel.innerHTML += `<option value="${d._id}" ${d._id === driverId ? 'selected' : ''}>${d.name} (${d.vehicle_type})</option>`;
+            });
+        } catch(e) {}
+        openModal('status-modal');
+    }
+
+    async function updateBooking() {
+        const id = document.getElementById('edit-booking-id').value;
+        const status = document.getElementById('edit-status').value;
+        const driver_id = document.getElementById('edit-driver').value;
+        try {
+            const res = await fetch(`${API}/bookings/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status, driver_id: driver_id || null })
+            });
+            const data = await res.json();
+            if (data.success) { toast('Booking updated!'); closeModal('status-modal'); loadBookings(); }
+            else toast(data.error, 'error');
+        } catch(e) { toast('Server error', 'error'); }
+    }
+
+    async function deleteBooking(id) {
+        if (!confirm('Delete this booking?')) return;
+        try {
+            const res = await fetch(`${API}/bookings/${id}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.success) { toast('Booking deleted'); loadBookings(); loadStats(); }
+            else toast(data.error, 'error');
+        } catch(e) { toast('Server error', 'error'); }
+    }
+
+    // ── DRIVERS ──
+    async function loadDrivers() {
+        try {
+            const res = await fetch(`${API}/drivers`);
+            const data = await res.json();
+            renderDrivers(data.drivers || []);
+        } catch(e) { document.getElementById('drivers-grid').innerHTML = '<div style="color:#555">Could not connect to server</div>'; }
+    }
+
+    function renderDrivers(list) {
+        const grid = document.getElementById('drivers-grid');
+        if (!list.length) { grid.innerHTML = '<div style="color:#555;padding:40px;">No drivers registered yet.</div>'; return; }
+        grid.innerHTML = list.map(d => `
+            <div class="driver-card">
+                <div class="driver-avatar">${d.name[0]}</div>
+                <div>
+                    <div class="driver-name">${d.name}</div>
+                    <div class="driver-meta">${d.vehicle_type} · ${d.license_plate}</div>
+                    <div class="driver-meta" style="font-family:'Space Mono',monospace">${d.phone}</div>
+                </div>
+                <div class="driver-status">
+                    <span class="badge ${d.is_available ? 'badge-confirmed' : 'badge-cancelled'}">${d.is_available ? 'Available' : 'Busy'}</span>
+                    <br><button class="action-btn del" style="margin-top:8px" onclick="deleteDriver('${d._id}')">Remove</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function openDriverModal() { openModal('driver-modal'); }
+
+    async function addDriver() {
+        const name = document.getElementById('d-name').value.trim();
+        const phone = document.getElementById('d-phone').value.trim();
+        const vehicle_type = document.getElementById('d-vehicle').value;
+        const license_plate = document.getElementById('d-plate').value.trim().toUpperCase();
+        if (!name || !phone || !license_plate) return toast('Fill all driver fields', 'error');
+        try {
+            const res = await fetch(`${API}/drivers`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, phone, vehicle_type, license_plate })
+            });
+            const data = await res.json();
+            if (data.success) { toast('Driver added!'); closeModal('driver-modal'); loadDrivers(); loadStats(); ['d-name','d-phone','d-plate'].forEach(id => document.getElementById(id).value = ''); }
+            else toast(data.error, 'error');
+        } catch(e) { toast('Server error', 'error'); }
+    }
+
+    async function deleteDriver(id) {
+        if (!confirm('Remove this driver?')) return;
+        try {
+            const res = await fetch(`${API}/drivers/${id}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.success) { toast('Driver removed'); loadDrivers(); }
+        } catch(e) { toast('Server error', 'error'); }
+    }
+
+    // ── DASHBOARD ──
+    async function loadDashboard() {
+        try {
+            const res = await fetch(`${API}/dashboard`);
+            const d = await res.json();
+            document.getElementById('d-total').textContent = d.total_bookings ?? '—';
+            document.getElementById('d-pending').textContent = d.pending ?? '—';
+            document.getElementById('d-completed').textContent = d.completed ?? '—';
+            document.getElementById('d-revenue').textContent = d.total_revenue ? `₹${d.total_revenue.toFixed(0)}` : '₹0';
+
+            // Simple ASCII-style bar chart
+            const statuses = ['Pending', 'Confirmed', 'Completed', 'Cancelled'];
+            const counts = [d.pending||0, d.confirmed||0, d.completed||0, d.cancelled||0];
+            const max = Math.max(...counts) || 1;
+            const colors = ['var(--yellow)','var(--success)','#99ff44','var(--accent)'];
+            document.getElementById('bar-chart').innerHTML = statuses.map((s, i) => `
+                <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px;">
+                    <div style="width:90px;font-size:0.8rem;color:var(--gray-light);text-align:right">${s}</div>
+                    <div style="flex:1;background:#111;border-radius:2px;height:28px;overflow:hidden;">
+                        <div style="width:${(counts[i]/max*100)}%;height:100%;background:${colors[i]};transition:width 0.6s ease;display:flex;align-items:center;padding-left:10px;">
+                            <span style="font-family:'Space Mono',monospace;font-size:0.75rem;color:${i===0?'#000':'#000'};font-weight:700">${counts[i]}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Vehicle table
+            const vt = document.getElementById('vehicle-table');
+            if (d.vehicle_stats && d.vehicle_stats.length) {
+                vt.innerHTML = d.vehicle_stats.map(v => `
+                    <tr>
+                        <td>${v._id}</td>
+                        <td style="font-family:'Space Mono',monospace">${v.count}</td>
+                        <td style="color:var(--yellow);font-family:'Space Mono',monospace">₹${(v.revenue||0).toFixed(0)}</td>
+                        <td style="color:var(--gray-light);font-family:'Space Mono',monospace">₹${v.count ? (v.revenue/v.count).toFixed(0) : 0}</td>
+                    </tr>
+                `).join('');
+            } else {
+                vt.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#555;padding:20px;">No data yet</td></tr>';
+            }
+        } catch(e) {}
+    }
+
+    // ── STATS (home) ──
+    async function loadStats() {
+        try {
+            const res = await fetch(`${API}/dashboard`);
+            const d = await res.json();
+            animCount('stat-bookings', d.total_bookings || 0);
+            animCount('stat-drivers', d.total_drivers || 0);
+            document.getElementById('stat-revenue').textContent = `₹${(d.today_revenue||0).toFixed(0)}`;
+        } catch(e) {}
+    }
+
+    function animCount(id, target) {
+        const el = document.getElementById(id);
+        let cur = 0;
+        const step = Math.ceil(target / 30);
+        const timer = setInterval(() => {
+            cur = Math.min(cur + step, target);
+            el.textContent = cur;
+            if (cur >= target) clearInterval(timer);
+        }, 30);
+    }
+
+    // Init
+    loadStats();
+</script>
+</body>
+</html>
